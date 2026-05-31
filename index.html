@@ -1,0 +1,1476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Iffah's Ocean Universe 🌊</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            overflow: hidden;
+            width: 100vw;
+            height: 100vh;
+            background: linear-gradient(135deg, #0b1e36 0%, #16385c 40%, #1e5475 75%, #2a6873 100%);
+            background-attachment: fixed;
+            color: #e2f1f8;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        /* HOME PAGE */
+        #home {
+            height: 100vh;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            text-align: center;
+            padding: 0 24px;
+            animation: fadeIn 1s ease-in-out;
+        }
+
+        h1 {
+            color: #64ffda;
+            font-size: clamp(32px, 7vw, 50px);
+            margin: 0 0 12px 0;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            text-shadow: 0 4px 15px rgba(100, 255, 218, 0.2);
+        }
+
+        #home p {
+            font-size: clamp(15px, 4vw, 18px);
+            color: #a0aec0;
+            max-width: 480px;
+            line-height: 1.6;
+            margin: 0 0 25px 0;
+        }
+
+        /* KEYPAD CONTAINER */
+        .keypad-container {
+            background: rgba(11, 30, 54, 0.65);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            padding: 30px 25px;
+            border-radius: 32px;
+            border: 1px solid rgba(100, 255, 218, 0.15);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            max-width: 300px;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+
+        .keypad-title {
+            font-size: 12px;
+            font-weight: 700;
+            color: #64ffda;
+            letter-spacing: 1.5px;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+        }
+
+        .pin-dots {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            border: 2px solid #64ffda;
+            transition: all 0.2s ease;
+        }
+
+        .dot.active {
+            background-color: #64ffda;
+            transform: scale(1.1);
+            box-shadow: 0 0 8px #64ffda;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            width: 100%;
+        }
+
+        .key {
+            aspect-ratio: 1;
+            border: none;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.07);
+            color: #e2f1f8;
+            font-size: 22px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: all 0.15s ease;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .key:active {
+            transform: scale(0.9);
+            background: #64ffda;
+            color: #0b1e36;
+            box-shadow: 0 0 15px rgba(100, 255, 218, 0.4);
+        }
+
+        .key.action-key {
+            font-size: 13px;
+            font-weight: 500;
+            color: #a0aec0;
+            background: transparent;
+            border: none;
+        }
+
+        .keypad-container.error {
+            border-color: #ff6b6b;
+            animation: shake 0.4s ease-in-out;
+        }
+
+        .keypad-container.error .dot {
+            border-color: #ff6b6b;
+            background-color: #ff6b6b;
+            box-shadow: 0 0 8px #ff6b6b;
+        }
+
+        /* LOADING SCREEN CONFIGURATIONS */
+        #loading {
+            display: none;
+            position: fixed;
+            height: 100vh;
+            width: 100%;
+            z-index: 1000;
+            top: 0;
+            left: 0;
+            background: linear-gradient(to bottom, #050f1a 0%, #0c2038 60%, #112b4c 100%);
+            overflow: hidden;
+        }
+
+        /* --- NEW SURFACE WAVES SCENERY --- */
+        .wave-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 60px;
+            opacity: 0.15;
+            pointer-events: none;
+        }
+
+        .wave-container svg {
+            position: absolute;
+            width: 200%;
+            height: 100%;
+            fill: #64ffda;
+        }
+
+        .wave1 { animation: waveMove 12s linear infinite; top: 0; }
+        .wave2 { animation: waveMove 8s linear infinite reverse; top: 5px; opacity: 0.6; }
+
+        /* --- NEW OCEAN CREATURES (FISH / SHARK) --- */
+        .sea-creature {
+            position: absolute;
+            pointer-events: none;
+            opacity: 0.25;
+            z-index: 1;
+            filter: drop-shadow(0 0 8px rgba(100, 255, 218, 0.2));
+            animation: swimAcross linear infinite;
+        }
+
+        /* Ambient background bubbles */
+        .loading-bubble {
+            position: absolute;
+            background: rgba(100, 255, 218, 0.12);
+            border-radius: 50%;
+            pointer-events: none;
+            bottom: -50px;
+            z-index: 2;
+            animation: bubbleFloatUp linear infinite;
+        }
+
+        .road {
+            width: 80%;
+            max-width: 800px;
+            margin: auto;
+            position: relative;
+            top: 45%;
+            border-bottom: 2px dashed rgba(100, 255, 218, 0.25);
+            height: 150px; 
+            z-index: 5; /* Keeps characters layered properly above backdrops */
+        }
+
+        #amiera, #iffah {
+            position: absolute;
+            bottom: -2px; 
+        }
+
+        #amiera { 
+            left: 0; 
+            animation: walk 5s linear forwards, float 2s ease-in-out infinite; 
+        }
+        
+        #iffah { 
+            right: 0; 
+        }
+
+        #amiera img, #iffah img {
+            height: 140px; 
+            width: auto;   
+            object-fit: contain;
+            filter: drop-shadow(0 0 12px rgba(100, 255, 218, 0.4)); 
+        }
+
+        .loadingText {
+            text-align: center;
+            position: absolute;
+            width: 100%;
+            top: 65%;
+            color: #a0aec0;
+            font-size: 17px;
+            font-weight: 400;
+            letter-spacing: 0.5px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+            z-index: 5;
+        }
+
+        /* KEYFRAMES ANIMATIONS */
+        @keyframes walk {
+            from { left: 0%; }
+            to { left: calc(100% - 110px); } 
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-6px); }
+        }
+
+        @keyframes bubbleFloatUp {
+            0% { transform: translateY(0) scale(1); opacity: 0; }
+            10% { opacity: 0.4; }
+            90% { opacity: 0.4; }
+            100% { transform: translateY(-110vh) scale(1.3); opacity: 0; }
+        }
+
+        @keyframes waveMove {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+
+        @keyframes swimAcross {
+            0% { left: -100px; transform: scaleX(1); }
+            100% { left: calc(100vw + 100px); transform: scaleX(1); }
+        }
+
+        /* MAIN APP LAYOUT (SECRET PAGE) */
+        #secret {
+            display: none;
+            height: 100vh;
+            width: 100%;
+            flex-direction: column;
+            justify-content: flex-start;
+            align-items: center;
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* MAIN CATEGORY NAVIGATION */
+        .main-nav {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+            z-index: 10;
+            background: rgba(11, 30, 54, 0.5);
+            padding: 8px 16px;
+            border-radius: 50px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .nav-btn {
+            background: transparent;
+            border: none;
+            color: #a0aec0;
+            padding: 10px 24px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .nav-btn.active {
+            background: #64ffda;
+            color: #0b1e36;
+            box-shadow: 0 4px 15px rgba(100, 255, 218, 0.3);
+        }
+
+        /* CONTENT DISPLAY FRAME */
+        .page-viewport {
+            background: rgba(11, 30, 54, 0.7);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            max-width: 650px;
+            width: 100%;
+            height: 72vh;
+            padding: 30px;
+            border-radius: 32px;
+            border: 1px solid rgba(100, 255, 218, 0.15);
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.4);
+            z-index: 10;
+            overflow-y: auto;
+        }
+
+        .page-viewport::-webkit-scrollbar { width: 5px; }
+        .page-viewport::-webkit-scrollbar-thumb { background: rgba(100, 255, 218, 0.2); border-radius: 10px; }
+
+        /* PAGE VIEWS */
+        .page-section {
+            display: none;
+            animation: fadeIn 0.4s ease-in-out forwards;
+        }
+
+        .page-section.active-page {
+            display: block;
+        }
+
+        h2.page-title {
+            color: #64ffda;
+            margin: 0 0 20px 0;
+            font-size: 26px;
+            text-align: center;
+            font-weight: 700;
+        }
+
+        /* --- MEMORIES HUB SUB-LAYOUT --- */
+        .memories-subnav {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.04);
+            padding: 5px;
+            border-radius: 14px;
+            margin-bottom: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .subnav-btn {
+            background: transparent;
+            border: none;
+            color: #8a99ad;
+            padding: 8px 5px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            border-radius: 10px;
+            text-align: center;
+            transition: all 0.25s ease;
+        }
+
+        .subnav-btn.active-sub {
+            background: rgba(100, 255, 218, 0.15);
+            color: #64ffda;
+            border: 1px solid rgba(100, 255, 218, 0.2);
+        }
+
+        .memory-view {
+            display: none;
+            animation: fadeIn 0.3s ease-in-out forwards;
+        }
+
+        .memory-view.active-view {
+            display: block;
+        }
+
+        /* SUB-SECTION 1: 3D PHOTO FLIP GALLERY */
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        .flip-card {
+            background-color: transparent;
+            height: 220px;
+            perspective: 1000px;
+            cursor: pointer;
+        }
+
+        .flip-card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            transform-style: preserve-3d;
+        }
+
+        .flip-card:hover .flip-card-inner,
+        .flip-card.flipped .flip-card-inner {
+            transform: rotateY(180deg);
+        }
+
+        .card-front, .card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .card-front { background: rgba(11, 30, 54, 0.8); }
+        .card-front img { width: 100%; height: 160px; object-fit: cover; border-radius: 12px; background: #16385c; }
+        .card-front span { display: block; font-size: 13px; color: #a0aec0; margin-top: 10px; font-weight: 500; }
+
+        .card-back {
+            background: linear-gradient(145deg, #16385c 0%, #0b1e36 100%);
+            transform: rotateY(180deg);
+            padding: 15px;
+            border: 1px solid rgba(100, 255, 218, 0.3);
+            box-shadow: inset 0 0 15px rgba(100, 255, 218, 0.1);
+        }
+
+        .card-back p { font-size: 13px; line-height: 1.6; color: #e2f1f8; margin: 0; text-align: center; overflow-y: auto; max-height: 100%; }
+
+        /* SUB-SECTION 2: PAST LETTERS IMAGE GRID */
+        .letters-img-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        .letter-img-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 16px;
+            padding: 12px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            cursor: pointer;
+        }
+
+        .letter-img-card img {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+            border-radius: 10px;
+            background: #0f2744; 
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .letter-img-meta {
+            margin-top: 10px;
+            text-align: center;
+        }
+
+        .letter-img-meta .title {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: #64ffda;
+        }
+
+        .letter-img-meta .date {
+            display: block;
+            font-size: 11px;
+            color: #a0aec0;
+            margin-top: 3px;
+        }
+
+        .letter-img-card:hover {
+            transform: translateY(-6px);
+            border-color: rgba(100, 255, 218, 0.3);
+            box-shadow: 0 12px 24px rgba(100, 255, 218, 0.15);
+        }
+
+        /* LIGHTBOX SYSTEM FOR PAST LETTERS */
+        .lightbox {
+            display: none;
+            position: fixed;
+            z-index: 2000;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(7, 20, 36, 0.95);
+            justify-content: center;
+            align-items: center;
+        }
+        .lightbox-content {
+            max-width: 85%;
+            max-height: 85%;
+            border-radius: 12px;
+            box-shadow: 0 0 30px rgba(100, 255, 218, 0.3);
+            border: 2px solid #64ffda;
+        }
+        .lightbox-close {
+            position: absolute;
+            top: 20px;
+            right: 30px;
+            color: #64ffda;
+            font-size: 40px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        /* SUB-SECTION 3: WORDS OF ENCOURAGEMENT */
+        .quote-wall { display: flex; flex-direction: column; gap: 12px; }
+        .quote-bubble {
+            background: rgba(100, 255, 218, 0.04);
+            border-left: 4px solid #64ffda;
+            padding: 15px 18px;
+            border-radius: 0 16px 16px 0;
+            font-style: italic;
+            line-height: 1.6;
+            color: #e2f1f8;
+        }
+        .quote-bubble span { display: block; font-size: 11px; color: #a0aec0; margin-top: 6px; font-style: normal; font-weight: 600; text-align: right; }
+
+        /* TRACKS LAYOUT */
+        .track-list { display: flex; flex-direction: column; gap: 12px; }
+        .track-item {
+            background: rgba(255, 255, 255, 0.04);
+            padding: 16px 20px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        /* WATER PARTICLES (SECRET WINDOW) */
+        .sea-element {
+            position: absolute;
+            font-size: 24px;
+            z-index: 1;
+            pointer-events: none;
+            top: -50px;
+            animation: floatUp linear infinite;
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(105vh) translateX(0) rotate(0deg); opacity: 0; }
+            10% { opacity: 0.7; }
+            50% { transform: translateY(50vh) translateX(-25px) rotate(180deg); }
+            90% { opacity: 0.7; }
+            100% { transform: translateY(-50px) translateX(15px) rotate(360deg); opacity: 0; }
+        }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-6px); }
+            40%, 80% { transform: translateX(6px); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- HOME SCREEN -->
+    <div id="home">
+        <h1>Happy Birthday Iffah 🌊</h1>
+        <p>This website exists because one person became too important in amiera's life.</p>
+        
+        <div class="keypad-container" id="keypadBox">
+            <div class="keypad-title">Enter Secret Passcode</div>
+            <div class="pin-dots">
+                <div class="dot" id="dot1"></div>
+                <div class="dot" id="dot2"></div>
+                <div class="dot" id="dot3"></div>
+                <div class="dot" id="dot4"></div>
+            </div>
+            <div class="grid">
+                <button class="key" onclick="pressKey('1')">1</button>
+                <button class="key" onclick="pressKey('2')">2</button>
+                <button class="key" onclick="pressKey('3')">3</button>
+                <button class="key" onclick="pressKey('4')">4</button>
+                <button class="key" onclick="pressKey('5')">5</button>
+                <button class="key" onclick="pressKey('6')">6</button>
+                <button class="key" onclick="pressKey('7')">7</button>
+                <button class="key" onclick="pressKey('8')">8</button>
+                <button class="key" onclick="pressKey('9')">9</button>
+                <button class="key action-key" onclick="clearPin()">Clear</button>
+                <button class="key" onclick="pressKey('0')">0</button>
+                <button class="key action-key" onclick="deleteLast()">⌫</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- LOADING TRAJECTORY (WITH ADDED WAVES AND CREATURES) -->
+    <div id="loading">
+        <!-- Top Surface Ocean Waves Overlay -->
+        <div class="wave-container">
+            <svg class="wave1" viewBox="0 0 1200 120" preserveAspectRatio="none">
+                <path d="M0,60 C150,100 350,20 500,60 C650,100 850,20 1000,60 C1150,100 1350,20 1500,60 L1500,0 L0,0 Z"></path>
+            </svg>
+            <svg class="wave2" viewBox="0 0 1200 120" preserveAspectRatio="none">
+                <path d="M0,50 C100,90 250,30 400,60 C550,90 700,30 850,60 C1000,90 1150,30 1300,60 L1300,0 L0,0 Z"></path>
+            </svg>
+        </div>
+
+        <!-- Background Ocean Elements (Bubbles + Swimming Fish & Sharks) -->
+        <div id="loading-bg-particles"></div>
+        <div id="ocean-creatures"></div>
+
+        <div class="road">
+            <div id="amiera"><img src="amiera.png" alt="Amiera"></div>
+            <div id="iffah"><img src="iffah.png" alt="Iffah"></div>
+        </div>
+        <h2 class="loadingText">Amiera is traversing the currents to Iffah...</h2>
+    </div>
+
+    <!-- MAIN DASHBOARD -->
+    <div id="secret">
+        
+        <!-- STANDALONE MODULE TABS -->
+        <div class="main-nav">
+            <button class="nav-btn active" id="page-btn-letter" onclick="navigatePage('letter')">Letter 💌</button>
+            <button class="nav-btn" id="page-btn-memories" onclick="navigatePage('memories')">Memories Hub 📸</button>
+            <button class="nav-btn" id="page-btn-tracks" onclick="navigatePage('tracks')">Tracks 🎵</button>
+        </div>
+
+        <!-- DISPLAY DESK -->
+        <div class="page-viewport">
+            
+            <!-- PAGE 1: THE MAIN BIRTHDAY LETTER -->
+            <div id="page-letter" class="page-section active-page">
+                <h2 class="page-title">For Iffah 🐚</h2>
+                <p style="font-size:16px; line-height:1.8; color:#cbd5e0; white-space:pre-line;">
+                    Happy Birthday, my dearest Iffah. 🤍
+
+Today is all about celebrating you, and my biggest, most sincere prayer is that this year turns out to be the absolute best and most beautiful year of your life so far. You bring so much light, warmth, and genuine happiness into my world—more than you probably even realize. Because of that, my greatest wish is to give that exact same happiness back to you, every single day. I love you so much.
+
+I want you to carry this promise with you today and always: I will forever be by your side, supporting you unconditionally. When life is bright and everything is going perfectly, I will be right there to cheer for you and celebrate your wins. But more importantly, if things ever get heavy or overwhelming, I will be right there in the trenches with you, holding your hand and helping you carry the weight. Together, we will always put our trust in Allah’s beautiful, perfect plans, knowing He always guides us to what is best.
+
+I truly adore you, Iffah. Watching you grow, navigate life, and hit your milestones day by day fills me with a level of pride that words can't fully capture. You are doing so incredibly well, and I hope you see that in yourself too. Sometimes, I look at you and feel a bit small, wishing I could be as good, as strong, or as amazing as you are. Forgive me for the moments I fall short, but please never doubt that I love you with all my heart, dengan seluruh jiwa raga saya.
+
+I trust you completely with your journey. I know life has its seasons, and there will inevitably be low phases or tough days, but I have absolute faith in your strength, your heart, and your resilience. You are capable of handling anything this world throws at you.
+
+Thank you for being who you are, and for making my life so much brighter just by being in it. Have the most wonderful birthday, my star. I love you, always and forever. I am always, always proud of you.
+                </p>
+            </div>
+
+            <!-- PAGE 2: THE MULTI-PART MEMORIES HUB -->
+            <div id="page-memories" class="page-section">
+                
+                <!-- Internal Nested Navigation inside Memories -->
+                <div class="memories-subnav">
+                    <button class="subnav-btn active-sub" id="sub-btn-pics" onclick="switchMemorySubView('pics')">Pictures</button>
+                    <button class="subnav-btn" id="sub-btn-oldletters" onclick="switchMemorySubView('oldletters')">Past Letters</button>
+                    <button class="subnav-btn" id="sub-btn-semangat" onclick="switchMemorySubView('semangat')">Words of Affirmations</button>
+                </div>
+
+                <!-- SUB-VIEW A: PHOTOGRAPHS (WITH 3D FLIP ARCHITECTURE) -->
+                <div id="mem-view-pics" class="memory-view active-view">
+                    <div class="gallery-grid">
+                        <div class="flip-card" onclick="toggleCardFlip(this)">
+                            <div class="flip-card-inner">
+                                <div class="card-front">
+                                    <img src="pic1.jpg" alt="Memory 1">
+                                    <span>Special Day Out ✨</span>
+                                </div>
+                                <div class="card-back">
+                                    <p>"Sometimes the best memories come from last-minute plans. Managed to clear my schedule to keep Iffah company and help run things at SUKFAC. Proud of us for keeping the program running smoothly!"</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flip-card" onclick="toggleCardFlip(this)">
+                            <div class="flip-card-inner">
+                                <div class="card-front">
+                                    <img src="pic2.jpg" alt="Memory 2">
+                                    <span>Study Sessions 📚</span>
+                                </div>
+                                <div class="card-back">
+                                    <p>"Showing up to support Iffah at the SMACH Hari Raya event! 🌙✨ You worked so hard and did your absolute best to handle everything beautifully. So, so proud of you! ❤️"</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flip-card" onclick="toggleCardFlip(this)">
+                            <div class="flip-card-inner">
+                                <div class="card-front">
+                                    <img src="pic3.jpg" alt="Memory 3">
+                                    <span>Card Front Label ✨</span>
+                                </div>
+                                <div class="card-back">
+                                    <p>"Still crying over this surprise. 🥹 Received my first ever bouquet, all thanks to Iffah. Love you tons! 💖"</p>
+                                </div>
+                            </div>
+			</div>
+			<div class="flip-card" onclick="toggleCardFlip(this)">
+                            <div class="flip-card-inner">
+                                <div class="card-front">
+                                    <img src="pic4.jpg" alt="Memory 2">
+                                    <span>Study Sessions 📚</span>
+                                </div>
+                                <div class="card-back">
+                                    <p>"The everyday moments that make university life so memorable. Just us, walking to class together like always. 👣💬"</p>
+                                </div>
+                            </div>
+                        </div>
+			<div class="flip-card" onclick="toggleCardFlip(this)">
+                            <div class="flip-card-inner">
+                                <div class="card-front">
+                                    <img src="pic5.jpg" alt="Memory 2">
+                                    <span>Study Sessions 📚</span>
+                                </div>
+                                <div class="card-back">
+                                    <p>"No particular reason, just us looking cute under the blue sky. ☁️💙 Energy level: 10/10 when we're together."</p>
+				</div>
+                            </div>
+                        </div>
+			<div class="flip-card" onclick="toggleCardFlip(this)">
+                            <div class="flip-card-inner">
+                                <div class="card-front">
+                                    <img src="pic6.jpg" alt="Memory 2">
+                                    <span>Study Sessions 📚</span>
+                                </div>
+                                <div class="card-back">
+                                    <p>"We officially completed our FYP presentations today! 📚✨ We might not have been in the same project group, but we both gave it our total best. So proud of us for making it through! 🎉"</p>
+				</div>
+                            </div>
+                        </div>
+			<div class="flip-card" onclick="toggleCardFlip(this)">
+                            <div class="flip-card-inner">
+                                <div class="card-front">
+                                    <img src="pic7.jpg" alt="Memory 2">
+                                    <span>Study Sessions 📚</span>
+                                </div>
+                                <div class="card-back">
+                                    <p>"Otw class looking cute (even if we are probably sweating under the sun) 😂 dynamic class-bound duo strikes again! 📚🏃‍♀️"</p>
+				</div>
+                            </div>
+                        </div>
+			<div class="flip-card" onclick="toggleCardFlip(this)">
+                            <div class="flip-card-inner">
+                                <div class="card-front">
+                                    <img src="pic8.jpg" alt="Memory 2">
+                                    <span>Study Sessions 📚</span>
+                                </div>
+                                <div class="card-back">
+                                    <p>"Reunited and ready for degree life! 🎒💙 First day back after a long cuti well spent. No one else I'd rather kick off this chapter with!"</p>
+				</div>
+                            </div>
+                        </div>
+			<div class="flip-card" onclick="toggleCardFlip(this)">
+                            <div class="flip-card-inner">
+                                <div class="card-front">
+                                    <img src="pic9.jpg" alt="Memory 2">
+                                    <span>Study Sessions 📚</span>
+                                </div>
+                                <div class="card-back">
+                                    <p>"End of Year 1 Sem 2 wrap-up. Cheers to surviving another semester together! 🥂✨"</p>
+				</div>
+                            </div>
+                        </div>
+			<div class="flip-card" onclick="toggleCardFlip(this)">
+                            <div class="flip-card-inner">
+                                <div class="card-front">
+                                    <img src="pic10.jpg" alt="Memory 2">
+                                    <span>Study Sessions 📚</span>
+                                </div>
+                                <div class="card-back">
+                                    <p>"Warning: High levels of clinginess detected! 🚨 Spot me just wanting to wrap her up in a big hug. Love you tons! 🫶"</p>
+				</div>
+                            </div>
+                        </div>
+			<div class="flip-card" onclick="toggleCardFlip(this)">
+                            <div class="flip-card-inner">
+                                <div class="card-front">
+                                    <img src="pic11.jpg" alt="Memory 2">
+                                    <span>Study Sessions 📚</span>
+                                </div>
+                                <div class="card-back">
+                                    <p>"Rocking our faculty jackets together! Definitely one of our favorite campus looks. 😎✨"</p>
+				</div>
+                            </div>
+                        </div>
+			<div class="flip-card" onclick="toggleCardFlip(this)">
+                            <div class="flip-card-inner">
+                                <div class="card-front">
+                                    <img src="pic12.jpg" alt="Memory 2">
+                                    <span>Study Sessions 📚</span>
+                                </div>
+                                <div class="card-back">
+                                    <p>"Celebrating my birthday with good company and the most adorable gift. Safe to say this Miffy tumbler is never leaving my side! 🐰💛"</p>
+				</div>
+                            </div>
+                        </div>
+			<div class="flip-card" onclick="toggleCardFlip(this)">
+                            <div class="flip-card-inner">
+                                <div class="card-front">
+                                    <img src="pic13.jpg" alt="Memory 2">
+                                    <span>Study Sessions 📚</span>
+                                </div>
+                                <div class="card-back">
+                                    <p>"Just a random close-up selfie with my absolute kesayangan. 🥹💙 No matter how hectic uni life gets, everything feels easier when we're just chilling together."</p>
+				</div>
+                            </div>
+                        </div>
+			<div class="flip-card" onclick="toggleCardFlip(this)">
+                            <div class="flip-card-inner">
+                                <div class="card-front">
+                                    <img src="pic14.jpg" alt="Memory 2">
+                                    <span>Study Sessions 📚</span>
+                                </div>
+                                <div class="card-back">
+                                    <p>"Found a classic artifact from the diploma days. Standard procedure: mirror selfie with hearts because we've always been the cutest duo. 🪞💕"</p>
+				</div>
+                            </div>
+                        </div>
+			<div class="flip-card" onclick="toggleCardFlip(this)">
+                            <div class="flip-card-inner">
+                                <div class="card-front">
+                                    <img src="pic15.jpg" alt="Memory 2">
+                                    <span>Study Sessions 📚</span>
+                                </div>
+                                <div class="card-back">
+                                    <p>"Double thumbs up because we successfully made it through handling this program together! 👍✨ Always a blast volunteering and running events side-by-side."</p>
+				</div>
+                            </div>
+                        </div>
+			<div class="flip-card" onclick="toggleCardFlip(this)">
+                            <div class="flip-card-inner">
+                                <div class="card-front">
+                                    <img src="pic16.jpg" alt="Memory 2">
+                                    <span>Study Sessions 📚</span>
+                                </div>
+                                <div class="card-back">
+                                    <p>"Target locked! 🎯 Throwback to when we signed up for archery together for our koko. Core memory right here and we repeat it again in our degree era. 💙"</p>
+				</div>
+                            </div>
+                        </div>
+			<div class="flip-card" onclick="toggleCardFlip(this)">
+                            <div class="flip-card-inner">
+                                <div class="card-front">
+                                    <img src="pic17.jpg" alt="Memory 2">
+                                    <span>Study Sessions 📚</span>
+                                </div>
+                                <div class="card-back">
+                                    <p>"Thumbs up for beautiful traditional clothes and even better company. Diploma Fakulti Raya edition! 🥰 Traditional vibes: 10/10."</p>
+				</div>
+                            </div>
+                        </div>
+			<div class="flip-card" onclick="toggleCardFlip(this)">
+                            <div class="flip-card-inner">
+                                <div class="card-front">
+                                    <img src="pic18.jpg" alt="Memory 2">
+                                    <span>Study Sessions 📚</span>
+                                </div>
+                                <div class="card-back">
+                                    <p>"Found this gem from the diploma archives! Sun glasses on, caps backward, and absolutely zero thoughts about upcoming assignments. 😎✨"</p>
+				</div>
+                            </div>
+                        </div>
+			<div class="flip-card" onclick="toggleCardFlip(this)">
+                            <div class="flip-card-inner">
+                                <div class="card-front">
+                                    <img src="pic19.jpg" alt="Memory 2">
+                                    <span>Study Sessions 📚</span>
+                                </div>
+                                <div class="card-back">
+                                    <p>"Golden hour + McCafé + assignment deadlines = this exact photo. The contrast between our faces here is absolutely sending me! 😂📖✨"</p>
+				</div>
+                            </div>
+                        </div>
+			<div class="flip-card" onclick="toggleCardFlip(this)">
+                            <div class="flip-card-inner">
+                                <div class="card-front">
+                                    <img src="pic20.jpg" alt="Memory 2">
+                                    <span>Study Sessions 📚</span>
+                                </div>
+                                <div class="card-back">
+                                    <p>"100% pure, unedited chaos in the backseat. Love this memory! 🚘❤️"</p>
+				</div>
+                            </div>
+                        </div>
+			<div class="flip-card" onclick="toggleCardFlip(this)">
+                            <div class="flip-card-inner">
+                                <div class="card-front">
+                                    <img src="pic21.jpg" alt="Memory 2">
+                                    <span>Study Sessions 📚</span>
+                                </div>
+                                <div class="card-back">
+                                    <p>"Mission: Take a sneaky photo of her without her noticing. 🕵️‍♀️📸 Status: Partial success? I managed to get this close-up while she was completely looking away daydreaming. Love capturing these candid moments!"</p>
+				</div>
+                            </div>
+                        </div>
+			<div class="flip-card" onclick="toggleCardFlip(this)">
+                            <div class="flip-card-inner">
+                                <div class="card-front">
+                                    <img src="pic22.jpg" alt="Memory 2">
+                                    <span>Study Sessions 📚</span>
+                                </div>
+                                <div class="card-back">
+                                    <p>"When you're trying to sneakily photograph your best friend but your camera lens is basically 2 inches from your own eye. 👁️👃👁️ Caught her mid-lecture!"</p>
+			    </div>
+                        </div>
+                    </div>
+                </div>
+	    </div>
+
+                <!-- SUB-VIEW B: PAST LETTERS ARCHIVE -->
+                <div id="mem-view-oldletters" class="memory-view">
+                    <div class="letters-img-grid">
+                        <div class="letter-img-card" onclick="openLightbox('letter1.png')">
+                            <img src="letter1.png" alt="Past Letter 1">
+                            <div class="letter-img-meta">
+                                <span class="title">friendly reminder &lt;3 📝</span>
+                                <span class="date">04 October 2024</span>
+                            </div>
+                        </div>
+
+                        <div class="letter-img-card" onclick="openLightbox('letter2.png')">
+                            <img src="letter2.png" alt="Past Letter 2">
+                            <div class="letter-img-meta">
+                                <span class="title">You've Been Doing Great! 👏</span>
+                                <span class="date">21 October 2024</span>
+                            </div>
+                        </div>
+
+                        <div class="letter-img-card" onclick="openLightbox('letter3.png')">
+                            <img src="letter3.png" alt="Past Letter 3">
+                            <div class="letter-img-meta">
+                                <span class="title">Gudluck w work! 💖</span>
+                                <span class="date">25 November 2024</span>
+                            </div>
+                        </div>
+
+			<div class="letter-img-card" onclick="openLightbox('letter4.png')">
+                            <img src="letter4.png" alt="Past Letter 4">
+                            <div class="letter-img-meta">
+                                <span class="title">bye bye 19, hello 20!!!</span>
+                                <span class="date">16 December 2024</span>
+                            </div>
+                        </div>
+
+			<div class="letter-img-card" onclick="openLightbox('letter5.png')">
+                            <img src="letter5.png" alt="Past Letter 5">
+                            <div class="letter-img-meta">
+                                <span class="title">stay motivated my gurl!</span>
+                                <span class="date">31 December 2024</span>
+                            </div>
+                        </div>
+
+			<div class="letter-img-card" onclick="openLightbox('letter6.png')">
+                            <img src="letter6.png" alt="Past Letter 6">
+                            <div class="letter-img-meta">
+                                <span class="title">gift for you</span>
+                                <span class="date">25 March 2025</span>
+                            </div>
+                        </div>
+
+			<div class="letter-img-card" onclick="openLightbox('letter7.png')">
+                            <img src="letter7.png" alt="Past Letter 7">
+                            <div class="letter-img-meta">
+                                <span class="title">thanks a lot</span>
+                                <span class="date">09 April 2025</span>
+                            </div>
+                        </div>
+
+			<div class="letter-img-card" onclick="openLightbox('letter8.png')">
+                            <img src="letter8.png" alt="Past Letter 8">
+                            <div class="letter-img-meta">
+                                <span class="title">random gift for you <3</span>
+                                <span class="date">29 April 2025</span>
+                            </div>
+                        </div>
+
+			<div class="letter-img-card" onclick="openLightbox('letter9.png')">
+                            <img src="letter9.png" alt="Past Letter 9">
+                            <div class="letter-img-meta">
+                                <span class="title">anti hero - taylor swift (0.44-0.48)</span>
+                                <span class="date">18 May 2025</span>
+                            </div>
+                        </div>
+
+			<div class="letter-img-card" onclick="openLightbox('letter10.png')">
+                            <img src="letter10.png" alt="Past Letter 10">
+                            <div class="letter-img-meta">
+                                <span class="title">Happy 21st Birthday My Kesayangan</span>
+                                <span class="date">01 June 2025</span>
+                            </div>
+                        </div>
+
+			<div class="letter-img-card" onclick="openLightbox('letter11.png')">
+                            <img src="letter11.png" alt="Past Letter 11">
+                            <div class="letter-img-meta">
+                                <span class="title">I’m here for you</span>
+                                <span class="date">09 June 2025</span>
+                            </div>
+                        </div>
+
+			<div class="letter-img-card" onclick="openLightbox('letter12.png')">
+                            <img src="letter12.png" alt="Past Letter 12">
+                            <div class="letter-img-meta">
+                                <span class="title">got a random message for you 🤍</span>
+                                <span class="date">25 July 2025</span>
+                            </div>
+                        </div>
+
+			<div class="letter-img-card" onclick="openLightbox('letter13.png')">
+                            <img src="letter13.png" alt="Past Letter 13">
+                            <div class="letter-img-meta">
+                                <span class="title">🍀🤍</span>
+                                <span class="date">30 October 2025</span>
+                            </div>
+                        </div>
+
+			<div class="letter-img-card" onclick="openLightbox('letter14.png')">
+                            <img src="letter14.png" alt="Past Letter 14">
+                            <div class="letter-img-meta">
+                                <span class="title">sweet 21st amiers sayang</span>
+                                <span class="date">16 December 2025</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SUB-VIEW C: WORDS OF ENCOURAGEMENT -->
+                <div id="mem-view-semangat" class="memory-view">
+                    <div class="quote-wall">
+			<div class="quote-bubble">
+                            "Sokay, don't think you're useless cause i still need you and always need you"
+                            <span>— 30 December 2023</span>
+                        </div>
+                        <div class="quote-bubble">
+                            "you will always have me to lean on, i will always be there for you when you need me even though if we cannot be there for each other physically, we can be there for each other virtually."
+                            <span>— 30 May 2024</span>
+                        </div>
+                        <div class="quote-bubble">
+                            "Allah tu maha adil dia akan bagi keperluan baru kehendak mengikut situasi"
+                            <span>— 23 September 2024</span>
+                        </div>
+                        <div class="quote-bubble">
+                            "if there's anything come up wanna an ear or shoulder i'll be here"
+                            <span>— 21 October 2024</span>
+			</div>
+			<div class="quote-bubble">
+                            "saya suka awak dan sayang awak"
+                            <span>— 14 January 2025</span>
+                        </div>
+			<div class="quote-bubble">
+                            "your hug hits different you know / because amier is my comfort person / i have my amier"
+                            <span>— 21 March 2025</span>
+                        </div>
+			<div class="quote-bubble">
+                            "your kehadiran dalam life iffah aqilah cukup and lebih bagi light 💡 for me"
+                            <span>— 28 March 2025</span>
+                        </div>
+			<div class="quote-bubble">
+                            "kalau takut iffah beranikan miera, kalau risau, iffah tenangkan, kalau rasa tak sure, iffah can sure kan, kalau nak something, iffah try tunaikan..kita go through together / iffah taknak miera go through something yang boleh makan diri, if benda tu buat you tak selesa, bagi bad effects dekat your diri, such as you feel anxious and hampir burnt out for this, let go je please..i dowan my amier suffer"
+                            <span>— 04 April 2025</span>
+                        </div>
+			<div class="quote-bubble">
+                            "amier kat sebelah dia cam switch untuk calm / bahu amier tu comfort zone"
+                            <span>— 11 April 2025</span>
+                        </div>
+			<div class="quote-bubble">
+                            "no no takmo dah cakap amier tak pandai ke bodoh ke bad things and blame yourself cause sebenarnya amier is better than apa yang amier fikir tauu"
+                            <span>— 14 April 2025</span>
+                        </div>
+			<div class="quote-bubble">
+                            "payah keluar air mata tu kalau bukan ngan amier / kalau takleh tahan dah, saya berlari kat amier saya"
+                            <span>— 05 May 2025</span>
+                        </div>
+			<div class="quote-bubble">
+                            "nak bahu untuk bersandar, mata untuk dilihat, telinga untuk didengar, seseorang untuk dipeluk, tangan untuk digenggam erat, kehadiran diri seseorang untuk merasa keberadaan & nak iffah aqilah, i will run to you"
+                            <span>— 13 June 2025</span>
+                        </div>
+			<div class="quote-bubble">
+                            "kalau gaduh cane pon, promise kena kita vs problem bukan kita vs kita"
+                            <span>— 07 July 2025</span>
+                        </div>
+			<div class="quote-bubble">
+                            "thank youu tau sebab terima iffah aqilah walaupun kadang nampak cam nonchalant,  kadang dia tak reti nak bagi physical touch or saying sweet words yang kadang dia tak reti nak reply or speechless..terima kasihh saya hargai dan terharuu"
+                            <span>— 16 July 2025</span>
+                        </div>
+			<div class="quote-bubble">
+                            "selalu kita je kena jadi yang terbaik jadi yang kena tahan emosi semua nak limitkan, why not jadi diri sendiri / if amier tak mampu jaga alone, iffah aqilah ada, we take care of it togetherr"
+                            <span>— 18 July 2025</span>
+                        </div>
+			<div class="quote-bubble">
+                            "i won't leave you too"
+                            <span>— 21 July 2025</span>
+                        </div>
+			<div class="quote-bubble">
+                            "mata amier saya tu"
+                            <span>— 12 November 2025</span>
+                        </div>
+			<div class="quote-bubble">
+                            "orang tak hilang melainkan keadaan amier memaksa iffah hilang / iffah aqilah tak pernah terlintas untuk hilang dari hidup amiera nabiela / kalau berjumpa dalam kehidupan after dunia pon orang nak dia ada"
+                            <span>— 14 November 2025</span>
+                        </div>
+			<div class="quote-bubble">
+                            "kalau iffah bukan iffah, kalau iffah bodoh ke, kalau iffah tak best vibes ke, kalau dah tak kelakar ke pape la yang berkaitan, jangan tinggal iffah tanpa sebab tau, kalau nak tinggal kena ada sebab yang solid tapi jangan tinggal la please"
+                            <span>— 17 November 2025</span>
+                        </div>
+			<div class="quote-bubble">
+                            "same goes dengan the reason why i love my amier, there's no specific answer for that and i have no idea why i love my amier so much 👉🏻👈🏻"
+                            <span>— 19 November 2025</span>
+                        </div>
+			<div class="quote-bubble">
+                            orang sayang amier tau walaupun nampak nonchalant"
+                            <span>— 04 December 2025</span>
+                        </div>
+			<div class="quote-bubble">
+                            "kan kalau gaduh pun kita kena selesaikan before sleep, kan dah promise? / takmo biarkan salah seorang tido or both tido dalam keadaan hati tak best"
+                            <span>— 14 January 2026</span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- PAGE 3: TRACKS LOUNGE -->
+            <div id="page-tracks" class="page-section">
+                <h2 class="page-title">Songs That Remind Me of Us 🎵</h2>
+                <div class="track-list">
+                    <div class="track-item">
+                        <div>
+                            <strong>Yellow</strong>
+                            <div style="font-size:12px; color:#a0aec0;">Coldplay</div>
+                        </div>
+                        <span>✨</span>
+                    </div>
+                    <div class="track-item">
+                        <div>
+                            <strong>Berapa Kali Kita Saling Memaafkan</strong>
+                            <div style="font-size:12px; color:#a0aec0;">Pamungkas</div>
+                        </div>
+                        <span>🌊</span>
+                    </div>
+                    <div class="track-item">
+                        <div>
+                            <strong>The Only Exception</strong>
+                            <div style="font-size:12px; color:#a0aec0;">Paramore</div>
+                        </div>
+                        <span>🗝️</span>
+                    </div>
+                    <div class="track-item">
+                        <div>
+                            <strong>Pulang</strong>
+                            <div style="font-size:12px; color:#a0aec0;">Insomniacks</div>
+                        </div>
+                        <span>🏠</span>
+                    </div>
+                    <div class="track-item">
+                        <div>
+                            <strong>Spring Snow</strong>
+                            <div style="font-size:12px; color:#a0aec0;">10cm</div>
+                        </div>
+                        <span>🌸</span>
+                    </div>
+                    <div class="track-item">
+                        <div>
+                            <strong>Bergema Sampai Selamanya</strong>
+                            <div style="font-size:12px; color:#a0aec0;">Nadhif Basalamah</div>
+                        </div>
+                        <span>🗣️</span>
+                    </div>
+                    <div class="track-item">
+                        <div>
+                            <strong>Anything 4 U</strong>
+                            <div style="font-size:12px; color:#a0aec0;">LANY</div>
+                        </div>
+                        <span>💘</span>
+                    </div>
+                    <div class="track-item">
+                        <div>
+                            <strong>Line Without a Hook</strong>
+                            <div style="font-size:12px; color:#a0aec0;">Ricky Montgomery</div>
+                        </div>
+                        <span>🪝</span>
+                    </div>
+                    <div class="track-item">
+                        <div>
+                            <strong>Masa</strong>
+                            <div style="font-size:12px; color:#a0aec0;">Naki</div>
+                        </div>
+                        <span>⏳</span>
+                    </div>
+                    <div class="track-item">
+                        <div>
+                            <strong>Terasa Ada</strong>
+                            <div style="font-size:12px; color:#a0aec0;">Sufian Suhaimi</div>
+                        </div>
+                        <span>👥</span>
+                    </div>
+                    <div class="track-item">
+                        <div>
+                            <strong>I Like Me Better</strong>
+                            <div style="font-size:12px; color:#a0aec0;">Lauv</div>
+                        </div>
+                        <span>🧸</span>
+                    </div>
+                    <div class="track-item">
+                        <div>
+                            <strong>Seasons</strong>
+                            <div style="font-size:12px; color:#a0aec0;">Wave To Earth</div>
+                        </div>
+                        <span>🍂</span>
+                    </div>
+                    <div class="track-item">
+                        <div>
+                            <strong>Panic</strong>
+                            <div style="font-size:12px; color:#a0aec0;">Beomgyu</div>
+                        </div>
+                        <span>🌀</span>
+                    </div>
+                    <div class="track-item">
+                        <div>
+                            <strong>Jauh</strong>
+                            <div style="font-size:12px; color:#a0aec0;">Aziz Harun</div>
+                        </div>
+                        <span>🌌</span>
+                    </div>
+                    <div class="track-item">
+                        <div>
+                            <strong>My Love Mine All Mine</strong>
+                            <div style="font-size:12px; color:#a0aec0;">Mitski</div>
+                        </div>
+                        <span>🌙</span>
+                    </div>
+                    <div class="track-item">
+                        <div>
+                            <strong>Enchanted</strong>
+                            <div style="font-size:12px; color:#a0aec0;">Taylor Swift</div>
+                        </div>
+                        <span>🔮</span>
+                    </div>
+                    <div class="track-item">
+                        <div>
+                            <strong>Number One Girl</strong>
+                            <div style="font-size:12px; color:#a0aec0;">ROSÉ</div>
+                        </div>
+                        <span>🥇</span>
+                    </div>
+                    <div class="track-item">
+                        <div>
+                            <strong>Always</strong>
+                            <div style="font-size:12px; color:#a0aec0;">Daniel Caesar</div>
+                        </div>
+                        <span>♾️</span>
+                    </div>
+                    <div class="track-item">
+                        <div>
+                            <strong>I Love You So</strong>
+                            <div style="font-size:12px; color:#a0aec0;">The Walters</div>
+                        </div>
+                        <span>🎸</span>
+                    </div>
+                    <div class="track-item">
+                        <div>
+                            <strong>You'll Be In My Heart</strong>
+                            <div style="font-size:12px; color:#a0aec0;">NIKI</div>
+                        </div>
+                        <span>❤️‍🔥</span>
+                    </div>
+                    <div class="track-item">
+                        <div>
+                            <strong>About You</strong>
+                            <div style="font-size:12px; color:#a0aec0;">The 1975</div>
+                        </div>
+                        <span>💭</span>
+                    </div>
+                    <div class="track-item">
+                        <div>
+                            <strong>Ingat</strong>
+                            <div style="font-size:12px; color:#a0aec0;">ALYPH</div>
+                        </div>
+                        <span>🧠</span>
+                    </div>
+                </div>
+            </div>
+                   
+        </div>
+    </div>
+
+    <!-- LIGHTBOX ELEMENT -->
+    <div id="lightbox" class="lightbox" onclick="closeLightbox()">
+        <span class="lightbox-close" onclick="closeLightbox()">&times;</span>
+        <img class="lightbox-content" id="lightbox-img" src="" alt="Enlarged letter">
+    </div>
+
+    <script>
+        const SECRET_PIN = "0106"; 
+        let currentInput = "";
+        let isProcessing = false;
+
+        function pressKey(num) {
+            if (isProcessing || currentInput.length >= 4) return;
+            currentInput += num;
+            updateDots();
+
+            if (currentInput.length === 4) {
+                isProcessing = true;
+                setTimeout(verifyPin, 250); 
+            }
+        }
+
+        function updateDots() {
+            for (let i = 1; i <= 4; i++) {
+                const dot = document.getElementById(`dot${i}`);
+                if (i <= currentInput.length) { dot.classList.add("active"); } 
+                else { dot.classList.remove("active"); }
+            }
+        }
+
+        function clearPin() { if (!isProcessing) { currentInput = ""; updateDots(); } }
+        function deleteLast() { if (!isProcessing && currentInput.length > 0) { currentInput = currentInput.slice(0, -1); updateDots(); } }
+
+        function verifyPin() {
+            const keypadBox = document.getElementById("keypadBox");
+            if (currentInput === SECRET_PIN) { startJourney(); } 
+            else {
+                keypadBox.classList.add("error");
+                setTimeout(() => {
+                    keypadBox.classList.remove("error");
+                    currentInput = ""; updateDots(); isProcessing = false;
+                }, 900);
+            }
+        }
+
+        function startJourney() {
+            document.getElementById("home").style.display = "none";
+            
+            // Build ambient ecosystems on loading scene activation
+            createLoadingBubbles();
+            createLoadingCreatures();
+            
+            document.getElementById("loading").style.display = "block";
+
+            setTimeout(function() {
+                document.getElementById("loading").style.display = "none";
+                document.getElementById("secret").style.display = "flex"; 
+                requestAnimationFrame(() => { createSeaElements(); });
+            }, 5000); 
+        }
+
+        /* RANDOMIZED BUBBLE FABRICATOR */
+        function createLoadingBubbles() {
+            const container = document.getElementById("loading-bg-particles");
+            container.innerHTML = ""; 
+            
+            for(let i = 0; i < 20; i++) {
+                let bubble = document.createElement("div");
+                bubble.classList.add("loading-bubble");
+                
+                let size = Math.random() * 25 + 8;
+                bubble.style.width = size + "px";
+                bubble.style.height = size + "px";
+                bubble.style.left = Math.random() * 100 + "vw";
+                bubble.style.animationDuration = (Math.random() * 4 + 4) + "s";
+                bubble.style.animationDelay = (Math.random() * 3) + "s";
+                
+                container.appendChild(bubble);
+            }
+        }
+
+        /* NEW FUNCTION: GENERATES HORIZONTAL SWIMMING ANIMALS */
+        function createLoadingCreatures() {
+            const container = document.getElementById("ocean-creatures");
+            container.innerHTML = "";
+            
+            // Define available aquatic wildlife profiles
+            const critters = [
+                { icon: "🦈", size: 50, depth: "25vh", speed: "6s" },  // Shark
+                { icon: "🐟", size: 24, depth: "15vh", speed: "4s" },  // Fast fish
+                { icon: "🐠", size: 28, depth: "65vh", speed: "7s" },  // Tropical fish
+                { icon: "🐙", size: 36, depth: "75vh", speed: "9s" },  // Octopus traveling
+                { icon: "🐟", size: 20, depth: "40vh", speed: "4.5s"}  // Mid-depth fish
+            ];
+
+            critters.forEach((critter, index) => {
+                let animal = document.createElement("div");
+                animal.classList.add("sea-creature");
+                animal.innerHTML = critter.icon;
+                
+                // Assign layout parameters
+                animal.style.fontSize = critter.size + "px";
+                animal.style.top = critter.depth;
+                animal.style.animationDuration = critter.speed;
+                
+                // Offset start delays so they stagger dynamically across screen intervals
+                animal.style.animationDelay = (index * 0.8) + "s"; 
+                
+                container.appendChild(animal);
+            });
+        }
+
+        /* TOP-LEVEL PAGE NAVIGATION */
+        function navigatePage(targetPageId) {
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.page-section').forEach(page => page.classList.remove('active-page'));
+
+            document.getElementById(`page-btn-${targetPageId}`).classList.add('active');
+            document.getElementById(`page-${targetPageId}`).classList.add('active-page');
+        }
+
+        /* MEMORIES SUB-SECTION SWITCHER */
+        function switchMemorySubView(subViewId) {
+            document.querySelectorAll('.subnav-btn').forEach(btn => btn.classList.remove('active-sub'));
+            document.querySelectorAll('.memory-view').forEach(view => view.classList.remove('active-view'));
+
+            document.getElementById(`sub-btn-${subViewId}`).classList.add('active-sub');
+            document.getElementById(`mem-view-${subViewId}`).classList.add('active-view');
+        }
+
+        /* 3D CARD FLIP TOGGLE */
+        function toggleCardFlip(cardElement) {
+            cardElement.classList.toggle("flipped");
+        }
+
+        /* LIGHTBOX FUNCTIONS */
+        function openLightbox(src) {
+            const lightbox = document.getElementById("lightbox");
+            const lightboxImg = document.getElementById("lightbox-img");
+            lightbox.style.display = "flex";
+            lightboxImg.src = src;
+        }
+
+        function closeLightbox() {
+            document.getElementById("lightbox").style.display = "none";
+        }
+
+        /* BACKGROUND ELEMENTS EFFECT (SECRET MODULE) */
+        function createSeaElements() {
+            const seaItems = ["🐚", "🫧", "✨", "💙", "🐠"]; 
+            const secretContainer = document.getElementById("secret");
+            if (secretContainer.style.display !== "flex") return;
+
+            for (let i = 0; i < 25; i++) {
+                let particle = document.createElement("div");
+                particle.innerHTML = seaItems[Math.floor(Math.random() * seaItems.length)];
+                particle.classList.add("sea-element");
+                particle.style.left = Math.random() * 100 + "vw";
+                
+                particle.style.animationDuration = (Math.random() * 5 + 6) + "s"; 
+                particle.style.animationDelay = (Math.random() * 6) + "s"; 
+                
+                secretContainer.appendChild(particle);
+            }
+        }
+    </script>
+</body>
+</html>
